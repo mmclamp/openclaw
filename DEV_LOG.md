@@ -139,4 +139,25 @@ node --import ./scripts/tsx.mjs scripts/run-android-gradle.mts \
 
 ---
 
+### 2026-12-02 · 代码 review 并向源项目提交 PR
+
+**review（按项目规范 CONTRIBUTING / Android AGENTS / style / PR template）**：
+- 跑 `:app:ktlintMainSourceSetCheck`，发现 16 处风格违规：
+  - `MainViewModel.kt` 链式调用未换行（`Expected newline before '.'`）
+  - `SettingsScreens.kt` 5 处 lambda 内同行分号需拆成多行
+- 用 `:app:ktlintMainSourceSetFormat` 自动修复，另手动移除同包冗余 `import ai.openclaw.app.GatewayCredentials`
+- 复查 ktlint 全绿；`GatewayRegistryStoreTest` 单测通过（BUILD SUCCESSFUL）
+- 提交 `b0c76b56b`（style 修复）到 dev
+
+**PR 准备**：
+- 从 `upstream/main` 建干净分支 `feat/gateway-edit`，只检出 4 个功能文件（GatewayRegistry / MainViewModel / SettingsScreens / GatewayRegistryStoreTest），310 行纯功能改动，不含 DEV_LOG/环境配置/PAT 脚本
+- 单提交 `3e61ef531`，标题 `feat: edit paired gateways and reconnect on config changes`（美式英语、用户可感知）
+- 按规范先建 feature request issue：[#210728](https://github.com/openclaw/openclaw/issues/210728)
+- 提交 PR：[#210729](https://github.com/openclaw/openclaw/pull/210729)，正文按 PR 模板四段式 + `Closes #210728`，`maintainer_can_modify=true`
+- PR 状态：open / 非 draft / 1 commit / 4 files，CI 检查已触发（review in_progress）
+
+**注意**：类 classic PAT 有 repo 写权限，可通过 API 建 issue/PR；App integration token 只读不行。
+
+---
+
 （后续开发记录在此追加）
