@@ -113,4 +113,17 @@ git push origin dev
 
 ---
 
+### 2026-12-02 · Release APK 重新打包（含 Gateway 编辑功能）
+
+**产物**：`thirdParty/release` universal APK，版本 `2026.11.12`（versionCode `2026111201`），包名 `ai.openclaw.app`，V2 自签名（证书同前），MD5 `569077166dc8720a36d334579c6bafc3`。交付 ZIP 容器 `openclaw-apk-bundle.zip`。
+
+**打包要点（踩坑记录）**：
+- 环境：`JAVA_HOME=/opt/jdk21`、`ANDROID_HOME=/opt/android-sdk`、`PATH` 必须把 `/opt/node24/bin` 放最前（系统默认 node22 跑不了 `.mts`，会报 `ERR_UNKNOWN_FILE_EXTENSION` 导致构建失败）
+- release 构建必须显式传 `-PopenclawBuildCommit=<40位SHA>` 与 `-PopenclawBuildTimestamp=<ISO8601 UTC>`，否则 `validateOpenClawReleaseBuildMetadata` 失败
+- 签名走 `-POPENCLAW_ANDROID_STORE_FILE/PASSWORD/KEY_ALIAS/KEY_PASSWORD`（keystore 在 `build/release-signing/openclaw-release.jks`，自签名）
+- 防 R8 OOM：`--no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g`
+- 命令：`:app:assembleThirdPartyRelease`
+
+---
+
 （后续开发记录在此追加）
