@@ -108,7 +108,8 @@ git push origin dev
 - `origin` remote URL 已更新为带该 PAT 的 HTTPS 地址，普通 `git push origin dev` 直接可用（已验证）
 - 便捷脚本 `/workspace/push-dev.sh`：从 `~/.gh_token` 读取 token、自动重试 502，脚本内无明文 token
 - DNS 修复已写入 `~/.user_hosts`，云电脑重启后自动生效
-- 注意：PAT 有有效期；失效后重新生成，更新 `~/.gh_token` 与 `/workspace/.gh_token` 两处即可（remote URL 中的旧 token 不影响，脚本每次会重设）
+- 该 PAT 为**永不过期**的 classic token（无有效期限制），无需定期轮换
+- 仅当手动 Revoke 或泄露需吊销时才需更新：把新 token 覆盖到 `~/.gh_token` 与 `/workspace/.gh_token` 两处即可（remote URL 中的旧 token 不影响，脚本每次会重设）
 
 ---
 
