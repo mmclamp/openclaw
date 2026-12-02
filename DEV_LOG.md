@@ -62,4 +62,22 @@ git push origin main
 
 ---
 
+### 2026-12-02 · Gateway 列表新增编辑功能
+
+**需求**：Gateway 列表每项加"编辑"按钮 → 弹窗改主机/端口/TLS/凭据（留空保留原值）→ 保存后若配置变化则重连。
+
+**实现**（基于上游最新 `43ba2666b` rebase 后开发）：
+- `GatewayRegistry.kt`：新增 `replaceConfig(oldStableId, newEntry)` 原子方法，处理 host/port/contextPath 变化导致的 stableId 迁移，同步迁移 activeStableId/connectedStableIds，保留 localName/lastConnectedAtMs
+- `MainViewModel.kt`：新增 `editGatewayAndReconnect(...)`，迁移凭据到新 stableId（留空=保留旧值）、更新 registry、配置变化时经 `configureGatewayAndConnect` 断开重连
+- `SettingsScreens.kt`：GatewaySettingsScreen 列表加 "Edit" 按钮，新增 `FoldAwarePrompt` 编辑弹窗（预填 host/port/TLS，凭据留空），保存走 `editGatewayAndReconnect`
+- `GatewayRegistryStoreTest.kt`：新增 `replaceConfigMigratesIdentityStateAndPreservesUserMetadata` 测试
+
+**验证**：
+- `:app:compileThirdPartyDebugKotlin` BUILD SUCCESSFUL
+- `GatewayRegistryStoreTest` 全部通过（Robolectric 离线 jar 已缓存到 ~/.m2/repository）
+
+> ⚠️ 关键设计：host/port/contextPath 改变会改变 stableId，凭据按 stableId 存储，故编辑时先迁移凭据再重连，避免丢失认证信息。
+
+---
+
 （后续开发记录在此追加）
