@@ -226,4 +226,9 @@ BUILD SUCCESSFUL in 6m 15s。
 - **拉取默认 upstream + rebase**：后续"更新/拉取最新代码"默认 `git fetch upstream main` + `git rebase upstream/main`（非 origin、非 merge）。新增 `/workspace/sync-dev.sh` 固化此流程。
 - 两约定已写入本文档顶部"默认约定"块 + `OPENCLAW-环境重建交接.md`；脚本均已 chmod +x 且 bash -n 通过。
 
+### 2026-12-03 · 同步上游 + main 对齐 + 修复 fork 分叉
+- **同步**：跑 sync-dev.sh（首跑遇 502，脚本已补 fetch 重试 8 次），fetch upstream 最新推进到 `0081f93b3`，dev rebase 14/14 提交无冲突，本地 dev 领先上游 14 个提交。
+- **main 对齐**：本地 main 原跟踪 origin/main（fork）且领先 8，改为跟踪 `upstream/main` 并 `reset --hard` 到上游最新 `0081f93b3`，现 main 与 upstream/main 0/0 持平。重置前用 patch-id 确认 main 独有 2 提交内容已在 dev（rebase 后 SHA 变为 70b8cc578 / 8060fb722），未丢代码。
+- **fork 分叉修复**：rebase 后 dev 相对 origin/dev 为 ahead 511/behind 13。先备份 fork 旧状态到分支 `backup-origin-dev-before-forcepush`（ef909eaf6），用 patch-id 集合比对确认 fork 13 个提交内容全在 dev（差集为空），再 `git push --force-with-lease origin dev` 强推成功（ef909eaf6 → 09210a31b）。验证 dev 与 origin/dev 0/0 对齐。
+
 （后续开发记录在此追加）
