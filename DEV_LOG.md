@@ -124,6 +124,19 @@ git push origin dev
 - 防 R8 OOM：`--no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g`
 - 命令：`:app:assembleThirdPartyRelease`
 
+**推荐用项目官方入口**（勿手工拼 gradle 命令）：
+```bash
+export JAVA_HOME=/opt/jdk21 ANDROID_HOME=/opt/android-sdk PATH="/opt/node24/bin:$PATH"
+COMMIT=$(git rev-parse HEAD); TS=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+node --import ./scripts/tsx.mjs scripts/run-android-gradle.mts \
+  :app:assembleThirdPartyRelease \
+  -PopenclawBuildCommit=$COMMIT -PopenclawBuildTimestamp=$TS \
+  -POPENCLAW_ANDROID_STORE_FILE=... -POPENCLAW_ANDROID_STORE_PASSWORD=... \
+  -POPENCLAW_ANDROID_KEY_ALIAS=... -POPENCLAW_ANDROID_KEY_PASSWORD=... \
+  --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g
+```
+`run-android-gradle.mts` 会走 `./gradlew` wrapper（腾讯镜像）+ 自动解析 SDK，比直接调 `/opt` 里的 gradle 二进制更稳。非 release 日常打包可直接用 `pnpm android:assemble:third-party`（打 Debug）。
+
 ---
 
 （后续开发记录在此追加）
