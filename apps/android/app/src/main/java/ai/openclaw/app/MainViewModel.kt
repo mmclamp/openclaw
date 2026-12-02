@@ -1,6 +1,5 @@
 package ai.openclaw.app
 
-import ai.openclaw.app.GatewayCredentials
 import ai.openclaw.app.chat.ChatActiveRunPresentation
 import ai.openclaw.app.chat.ChatCommandEntry
 import ai.openclaw.app.chat.ChatComposerOwner
@@ -908,7 +907,8 @@ class MainViewModel internal constructor(
     password: String,
   ) {
     val oldEntry =
-      prefs.gatewayRegistry.entries.value.firstOrNull { it.stableId == oldStableId }
+      prefs.gatewayRegistry.entries.value
+        .firstOrNull { it.stableId == oldStableId }
         ?: return
     val endpoint =
       GatewayEndpoint.manual(

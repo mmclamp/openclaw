@@ -1673,7 +1673,10 @@ private fun GatewaySettingsScreen(
           Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ClawTextField(
               value = hostInput,
-              onValueChange = { hostInput = it; validationText = null },
+              onValueChange = {
+                hostInput = it
+                validationText = null
+              },
               placeholder = "",
               label = nativeString("Host"),
               modifier = Modifier.weight(1f),
@@ -1681,7 +1684,10 @@ private fun GatewaySettingsScreen(
             )
             ClawTextField(
               value = portInput,
-              onValueChange = { portInput = it; validationText = null },
+              onValueChange = {
+                portInput = it
+                validationText = null
+              },
               placeholder = "",
               label = nativeString("Port"),
               modifier = Modifier.weight(0.62f),
@@ -1702,7 +1708,10 @@ private fun GatewaySettingsScreen(
           Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ClawTextField(
               value = tokenInput,
-              onValueChange = { tokenInput = it; validationText = null },
+              onValueChange = {
+                tokenInput = it
+                validationText = null
+              },
               placeholder = "",
               label = nativeString("Token"),
               modifier = Modifier.weight(1f),
@@ -1711,7 +1720,10 @@ private fun GatewaySettingsScreen(
             )
             ClawTextField(
               value = bootstrapTokenInput,
-              onValueChange = { bootstrapTokenInput = it; validationText = null },
+              onValueChange = {
+                bootstrapTokenInput = it
+                validationText = null
+              },
               placeholder = "",
               label = nativeString("Bootstrap"),
               modifier = Modifier.weight(1.05f),
@@ -1721,7 +1733,10 @@ private fun GatewaySettingsScreen(
           }
           ClawTextField(
             value = passwordInput,
-            onValueChange = { passwordInput = it; validationText = null },
+            onValueChange = {
+              passwordInput = it
+              validationText = null
+            },
             placeholder = "",
             label = nativeString("Password"),
             secret = true,
