@@ -160,4 +160,16 @@ node --import ./scripts/tsx.mjs scripts/run-android-gradle.mts \
 
 ---
 
+### 2026-12-02 · 修复概览页 ACTIVE AGENT 不随侧滑抽屉切换
+
+**问题**：概览页顶部 "ACTIVE AGENT" 显示的智能体不随侧滑抽屉里的智能体切换而变化。
+
+**根因**：概览页 `OverviewScreen` 的 `activeAgentName/Badge/Avatar` 全部读 `gatewayDefaultAgentId`（网关默认智能体）；而抽屉切换智能体走 `selectChatAgent` → `selectedChatAgentId` / `chatSessionOwnerAgentId`（当前选中的智能体），并没有更新 `gatewayDefaultAgentId`。两个状态源不同，概览只读默认、不读选中，所以不跟随切换。
+
+**修复**：
+- `ShellScreen.kt`：新增纯函数 `overviewActiveAgentId(selectedAgentId, defaultAgentId)`，优先取选中智能体、回退到默认；`OverviewScreen` 收集 `chatSessionOwnerAgentId` 并用该函数计算 `activeAgentId`，三处 ACTIVE AGENT 渲染统一改用 `activeAgentId`
+- `ShellScreenLogicTest.kt`：新增 `overviewActiveAgentIdPrefersSelectionOverGatewayDefault`，覆盖选中优先、空/空白回退默认、两者皆空
+
+**验证**：`:app:ktlintMainSourceSetCheck` + `:app:ktlintTestSourceSetCheck` BUILD SUCCESSFUL；`:app:testThirdPartyDebugUnitTest --tests ai.openclaw.app.ui.ShellScreenLogicTest` BUILD SUCCESSFUL。
+
 （后续开发记录在此追加）
