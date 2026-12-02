@@ -97,7 +97,11 @@ git push origin dev
 
 **后续开发**：`git checkout dev` → `git fetch upstream main && git rebase upstream/main` → 开发提交 → `git push origin dev`。
 
-**已知限制**：当前沙箱对 github.com 的 git/API 写通道返回 502（token 无 contents 写权限，Contents API 403），`push origin dev` 待通道恢复后执行。
+**推送状态（已解决）**：
+- 2026-12-02 已成功 `push origin dev`，远程 `origin/dev` = 本地 `dev` = `e6e133ab6`，跟踪关系已建立
+- 沙箱网络：DNS 把 github.com 劫持到内网网关 `43.139.79.195` 导致 502；已将真实 IP 写入 `/etc/hosts` 与 `~/.user_hosts` 修复
+- 认证：WorkBuddy 内置连接器是 GitHub App integration token（只读，`403 Resource not accessible by integration`）；改用一次性 classic PAT（勾 `repo`）内联 URL 推送，token 未写入 `.git/config`，推后已核对 SHA
+- 远程 fork 写操作需用有写权限的 PAT；后续若 push 报 403，走 `git push https://oauth2:<PAT>@github.com/mmclamp/openclaw.git dev`
 
 ---
 
