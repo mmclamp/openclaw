@@ -3,36 +3,39 @@
 > 本仓库 fork 自 `openclaw/openclaw`，用于 OpenClaw Android App 的定制开发与打包。
 > 每次修改均通过 Git commit 留痕，并在本文件追加记录。
 
-## 三层同步链路（约定）
+## 分支约定（开发分支工作流）
 
 ```
-源仓库 upstream  ──追踪──▶  远程 fork origin  ──追踪──▶  本地 local
-openclaw/openclaw          mmclamp/openclaw             本机工作副本
+源仓库 upstream/main  ──拉取+rebase──▶  开发分支 dev  ──push──▶  origin/dev
+openclaw/openclaw                      本地+远程开发分支         mmclamp/openclaw
 ```
 
-**核心原则**：本地不保留独立的临时改动分支；每次开发都从上游最新代码 rebase 起步，在最新基础上修改。
+**核心原则**：在所有开发都在独立分支 `dev` 上进行；打包/构建的环境配置作为 `dev` 分支上的提交**长期固化**，不再每次临时改了又恢复。`main` 只用来对齐上游，从不在其上开发。
 
 - **upstream**（源仓库）：`https://github.com/openclaw/openclaw.git`
 - **origin**（远程 fork）：`https://github.com/mmclamp/openclaw.git`
-- **本地 main**：追踪 `origin/main`
+- **dev**（开发分支）：跟踪 `origin/dev`，环境配置 + 功能开发都在此分支
+- **main**：对齐上游源仓库，不在其上直接开发
 
-### 每次修改的标准流程
+### 每次开发的标准流程
 
 ```bash
-# 1. 同步上游源仓库最新代码到本地
+# 1. 切到开发分支
+git checkout dev
+
+# 2. 拉取主分支最新代码，集成到开发分支（把上游最新 rebase 到 dev 之上）
 git fetch upstream main
+git rebase upstream/main        # 线性优先；冲突多时可用 git merge upstream/main
 
-# 2. rebase 到上游最新（在本地最新基础上开发）
-git rebase upstream/main
-
-# 3. 修改代码 → 提交留痕
+# 3. 修改代码 → 提交留痕（环境配置已固化在 dev，无需再改）
 git add . && git commit -m "feat: 具体改动说明"
 
-# 4. 同步到远程 fork
-git push origin main
+# 4. 同步开发分支到远程 fork
+git push origin dev
 ```
 
 > 如遇冲突：解决后 `git add . && git rebase --continue`；放弃则 `git rebase --abort`。
+> 环境配置更新时：直接改配置并 commit 到 `dev`，随分支长期保留。
 
 ## 环境与账号
 
@@ -77,6 +80,24 @@ git push origin main
 - `GatewayRegistryStoreTest` 全部通过（Robolectric 离线 jar 已缓存到 ~/.m2/repository）
 
 > ⚠️ 关键设计：host/port/contextPath 改变会改变 stableId，凭据按 stableId 存储，故编辑时先迁移凭据再重连，避免丢失认证信息。
+
+---
+
+### 2026-12-02 · 改用开发分支工作流，环境配置固化到 dev
+
+**背景**：原"三层链路 + 每次临时改环境配置再恢复"的方式繁琐易错。改为在 fork 里单独用 `dev` 分支开发，环境配置固化在该分支。
+
+**本次操作**：
+- 从 `main`（上游最新 `43ba2666b` + 2 提交）创建本地 `dev` 分支
+- 将打包环境配置作为提交固化到 `dev`：
+  - `gradle.properties`：堆 2g、JDK21 路径 `/opt/jdk21`、关闭并行
+  - `gradle-wrapper.properties`：Gradle 9.8.2 走腾讯镜像
+  - `settings.gradle.kts`：Maven 走腾讯/阿里镜像，libsodium 走本地仓库
+- 更新本文件的分支约定为"开发分支工作流"
+
+**后续开发**：`git checkout dev` → `git fetch upstream main && git rebase upstream/main` → 开发提交 → `git push origin dev`。
+
+**已知限制**：当前沙箱对 github.com 的 git/API 写通道返回 502（token 无 contents 写权限，Contents API 403），`push origin dev` 待通道恢复后执行。
 
 ---
 
