@@ -185,4 +185,26 @@ node --import /workspace/openclaw/scripts/tsx.mjs /workspace/openclaw/scripts/ru
 ```
 BUILD SUCCESSFUL in 6m 15s。
 
+### 2026-12-03 · 拉取最新 + 重新打包 + PR review 结果
+
+**代码同步**：`fetch upstream` / `fetch origin` 完成；upstream/main 仍 `43ba2666b`（无新提交），origin/dev = 本地 dev = `dac9cec14`，无需 rebase。基于最新代码重新打包 Release，BUILD SUCCESSFUL in 5m31s，MD5 `68df4f6250fa74e1a1ce4b1c0574bdbb`，签名证书同前。
+
+**PR #210729 review 结果（ClawSweeper / Codex，reviewed head `3e61ef531`）**：
+- 结论：**Blocked before merge**，评分 1/6，6 个具体缺陷（4×P1、2×P2）+ 需 owner 决策 + 需真机行为证明
+- 打上的 label：`merge-risk: session-state / auth-provider / security-boundary`、`rating: unranked krab`、`status: needs proof`
+
+**P1 缺陷（真实问题，不是误报）**：
+1. 端点迁移只搬 GatewayCredentials，没搬 DeviceAuthStore 里按 stableId 存的 issued node/operator tokens → 只改地址（凭据留空）会丢失配对访问
+2. 新输入的 bootstrap 凭据走了 implicit saved-auth 路径（`explicitAuth=null, replaceAuth=false`），可能通过旧 device grant 回退绕过拒绝，违反 GATEWAY_AUTH_POLICY.md 的显式 setup 边界
+3. 编辑 A 到 B 的地址时先覆盖 B 的凭据再 replaceConfig 丢两条，破坏 B 的 localName/history → 需先拒绝占用目标
+4. 凭据删除与新 registry 提交不是一次原子事务，进程中断会留下无凭据的旧端点；失败时回调返回 false 仍继续连接
+
+**P2**：
+5. 粘贴完整 URL 到根路径（空 contextPath）会被回退逻辑还原成旧 path，无法移到根
+6. 重输相同 token 也会因 newAuthProvided=true 无条件重连，违背"配置变化才重连"
+
+**另需**：owner 决策"是否允许 Android 通过 Manage Gateways 迁移已配对身份"；真实设备/emulator 行为证明（端点迁移、凭据轮换、不变保存、重连 before/after）；latest-stable 升级后数据兼容性证明。
+
+**下一步选项**：(a) 按 P1/P2 逐项修复并改进实现（需重构到 gateway lifecycle owner，工作量大）；(b) 回复 PR 说明这是实验性改动、接受关闭；(c) 保留现状等 owner 决策。待用户定夺。
+
 （后续开发记录在此追加）
