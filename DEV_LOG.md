@@ -172,4 +172,17 @@ node --import ./scripts/tsx.mjs scripts/run-android-gradle.mts \
 
 **验证**：`:app:ktlintMainSourceSetCheck` + `:app:ktlintTestSourceSetCheck` BUILD SUCCESSFUL；`:app:testThirdPartyDebugUnitTest --tests ai.openclaw.app.ui.ShellScreenLogicTest` BUILD SUCCESSFUL。
 
+### 2026-12-03 · Release APK 重新打包（含概览 ACTIVE AGENT 修复）
+
+**产物**：`thirdParty/release` universal APK，版本 `2026.11.12`，包名 `ai.openclaw.app`，V2 自签名（证书 SHA-256 `9c0249...`，同前），MD5 `51ae088897ce005f7feb606ed08ae09f`。交付 ZIP 容器 `openclaw-apk-bundle.zip`。基于 dev `3f03db00f`，含 Gateway 编辑 + 概览 ACTIVE AGENT 跟随切换等全部改动。
+
+**打包踩坑（本次新增）**：用官方入口时若从 `apps/android` 目录启动，`--import ./scripts/tsx.mjs` 会按当前目录解析成 `apps/android/scripts/tsx.mjs` 而报 `ERR_MODULE_NOT_FOUND`。修正：把 `tsx.mjs` 和 `run-android-gradle.mts` 都用绝对路径。命令（在 `apps/android` 下执行）：
+```bash
+node --import /workspace/openclaw/scripts/tsx.mjs /workspace/openclaw/scripts/run-android-gradle.mts \
+  :app:assembleThirdPartyRelease \
+  -PopenclawBuildCommit=$COMMIT -PopenclawBuildTimestamp=$TS [签名参数] \
+  --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g
+```
+BUILD SUCCESSFUL in 6m 15s。
+
 （后续开发记录在此追加）
