@@ -103,6 +103,13 @@ git push origin dev
 - 认证：WorkBuddy 内置连接器是 GitHub App integration token（只读，`403 Resource not accessible by integration`）；改用一次性 classic PAT（勾 `repo`）内联 URL 推送，token 未写入 `.git/config`，推后已核对 SHA
 - 远程 fork 写操作需用有写权限的 PAT；后续若 push 报 403，走 `git push https://oauth2:<PAT>@github.com/mmclamp/openclaw.git dev`
 
+**PAT 持久化（云电脑长期可用）**：
+- token 存于 `~/.gh_token` 与 `/workspace/.gh_token` 两处（权限 600，内容一致）
+- `origin` remote URL 已更新为带该 PAT 的 HTTPS 地址，普通 `git push origin dev` 直接可用（已验证）
+- 便捷脚本 `/workspace/push-dev.sh`：从 `~/.gh_token` 读取 token、自动重试 502，脚本内无明文 token
+- DNS 修复已写入 `~/.user_hosts`，云电脑重启后自动生效
+- 注意：PAT 有有效期；失效后重新生成，更新 `~/.gh_token` 与 `/workspace/.gh_token` 两处即可（remote URL 中的旧 token 不影响，脚本每次会重设）
+
 ---
 
 （后续开发记录在此追加）
