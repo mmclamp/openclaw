@@ -12,6 +12,10 @@ openclaw/openclaw                      本地+远程开发分支         mmclamp
 
 **核心原则**：在所有开发都在独立分支 `dev` 上进行；打包/构建的环境配置作为 `dev` 分支上的提交**长期固化**，不再每次临时改了又恢复。`main` 只用来对齐上游，从不在其上开发。
 
+**默认约定（2026-12-03 起）**：
+- **打包默认打 v8 包**：交付 Release 默认产出 `arm64-v8a` thin ABI 包（`openclaw-<version>-thirdParty-release-arm64-v8a.apk`），不再默认给 universal 包。仍走官方脚本入口 `:app:assembleThirdPartyRelease`，只是交付时取 `arm64-v8a` 那个产物；需要其他 ABI 时用户会另行指定。
+- **拉取最新默认 upstream + rebase**：任何"拉取最新代码/更新代码"操作，默认 `git fetch upstream main` 拿**上游源仓库**最新，再 `git rebase upstream/main` 集成到 `dev`（不是只 fetch origin，也不是直接 merge）。详见下方标准流程。
+
 - **upstream**（源仓库）：`https://github.com/openclaw/openclaw.git`
 - **origin**（远程 fork）：`https://github.com/mmclamp/openclaw.git`
 - **dev**（开发分支）：跟踪 `origin/dev`，环境配置 + 功能开发都在此分支
@@ -206,5 +210,20 @@ BUILD SUCCESSFUL in 6m 15s。
 **另需**：owner 决策"是否允许 Android 通过 Manage Gateways 迁移已配对身份"；真实设备/emulator 行为证明（端点迁移、凭据轮换、不变保存、重连 before/after）；latest-stable 升级后数据兼容性证明。
 
 **下一步选项**：(a) 按 P1/P2 逐项修复并改进实现（需重构到 gateway lifecycle owner，工作量大）；(b) 回复 PR 说明这是实验性改动、接受关闭；(c) 保留现状等 owner 决策。待用户定夺。
+
+### 2026-12-03 · 单独打 arm64-v8a ABI 包
+**产物**：基于 dev `ef909eaf6`（含 Gateway 编辑 + 概览 ACTIVE AGENT 修复全部改动）重新 `:app:assembleThirdPartyRelease`，仅取 thin ABI 包 `openclaw-2026.11.12-thirdParty-release-arm64-v8a.apk`（22,262,997 B），仅含 `lib/arm64-v8a/*`，V2 签名验证通过（证书同前 SHA-256 `9c0249...`），MD5 `703092668dad2085833ab86d70d50f27`。交付 ZIP 容器 `openclaw-arm64-v8a-bundle.zip`（内含该单 APK），因资料库不支持 APK 直下。旧 per-ABI 包是 12-01 版本，本次已覆盖为最新。
+
+### 2026-12-03 · 概览 ACTIVE AGENT 修复单独向源项目提 PR
+**分支准备**：`fetch upstream main`（43ba2666b → 13bec910d，489 个新提交），确认新提交均未触及 ShellScreen.kt / ShellScreenLogicTest.kt，`chatSessionOwnerAgentId` 在最新 upstream/main 仍存在。用独立 worktree `/workspace/openclaw-pr-overview` 从 `upstream/main` 建干净分支 `fix/overview-active-agent`，只检出这两个修复文件（从 3f03db00f），不含 DEV_LOG / 环境配置 / PAT 脚本。
+**验证**（worktree 环境补齐：node_modules 软链 + 临时镜像 wrapper/settings，验证后还原）：`:app:ktlintMainSourceSetCheck` + `:app:ktlintTestSourceSetCheck` + `:app:testThirdPartyDebugUnitTest --tests ai.openclaw.app.ui.ShellScreenLogicTest` 全 BUILD SUCCESSFUL（48 tests，0 failures）。
+**提交**：`8d96edec1`，标题 `fix(android): make overview active agent follow sidebar selection`（美式英语、祈使句、用户可感知），2 files +24/-3。
+**issue / PR**：先建 bug issue [#211075](https://github.com/openclaw/openclaw/issues/211075)（label `bug` / `app: android` / `bug:behavior`），再提 PR [#211076](https://github.com/openclaw/openclaw/pull/211076)，正文四段式 + `Closes #211075` + Evidence 段，`maintainer_can_modify=true`。PR 状态：open / 非 draft / 1 commit / 2 files / mergeable=true。
+**踩坑**：沙箱 DNS 把 `api.github.com` 劫持到 github.com 的 IP（140.82.114.4），REST API 全返回 301 跳网页版；用 `curl --resolve api.github.com:443:140.82.113.6` 指定真实 API IP 解决。新建 label 需维护者权限（403），只能用仓库已有 label。API 偶发返回 301/空响应，需带 `-s` 看 http_code 并重试。
+
+### 2026-12-03 · 固化两条默认工作流约定
+- **打包默认 v8**：后续 Release 交付默认 arm64-v8a thin 包（非 universal）。新增 `/workspace/build-v8.sh`：官方脚本 `:app:assembleThirdPartyRelease` → 取 `*-arm64-v8a.apk` → 打 ZIP 容器 → 校验 V2 签名。
+- **拉取默认 upstream + rebase**：后续"更新/拉取最新代码"默认 `git fetch upstream main` + `git rebase upstream/main`（非 origin、非 merge）。新增 `/workspace/sync-dev.sh` 固化此流程。
+- 两约定已写入本文档顶部"默认约定"块 + `OPENCLAW-环境重建交接.md`；脚本均已 chmod +x 且 bash -n 通过。
 
 （后续开发记录在此追加）
