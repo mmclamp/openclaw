@@ -231,4 +231,10 @@ BUILD SUCCESSFUL in 6m 15s。
 - **main 对齐**：本地 main 原跟踪 origin/main（fork）且领先 8，改为跟踪 `upstream/main` 并 `reset --hard` 到上游最新 `0081f93b3`，现 main 与 upstream/main 0/0 持平。重置前用 patch-id 确认 main 独有 2 提交内容已在 dev（rebase 后 SHA 变为 70b8cc578 / 8060fb722），未丢代码。
 - **fork 分叉修复**：rebase 后 dev 相对 origin/dev 为 ahead 511/behind 13。先备份 fork 旧状态到分支 `backup-origin-dev-before-forcepush`（ef909eaf6），用 patch-id 集合比对确认 fork 13 个提交内容全在 dev（差集为空），再 `git push --force-with-lease origin dev` 强推成功（ef909eaf6 → 09210a31b）。验证 dev 与 origin/dev 0/0 对齐。
 
+### 2026-12-03 · 为 PR #211076 补充真机 before/after 证据并请求复审
+- 用户提供真机截图：修复前（选中交易助手，概览显示主助手但会话数已是交易助手的=页面自相矛盾）、修复后（选中交易助手，概览显示交易助手，会话数一致）。4 张图存于 `/workspace/pr-evidence/211076/`。
+- 图片托管：GitHub 官方 API 无 issue 图片上传端点，`uploads.github.com/user-attachments/assets` 对 PAT 返回 404/400，gh CLI 2.86 无 --attach 且 GraphQL 406。改用 fork 的孤立分支 `pr-evidence`（只放 `pr/211076/*.jpg`），用 `raw.githubusercontent.com/mmclamp/openclaw/pr-evidence/pr/211076/...` 永久链接，4 张均 HTTP 200。
+- PR 正文 Evidence 段重写为 before/after 对照表 + 4 张截图 + 核心论点（原接线缺陷的页面内证据），PATCH 成功（HTTP 200）。
+- 评论 `@clawsweeper re-review` 请求复审（HTTP 201）。等待复审结果。
+
 （后续开发记录在此追加）
