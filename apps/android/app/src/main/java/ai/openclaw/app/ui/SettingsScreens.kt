@@ -1668,6 +1668,7 @@ private fun GatewaySettingsScreen(
   var tokenInput by remember { mutableStateOf("") }
   var bootstrapTokenInput by remember { mutableStateOf("") }
   var passwordInput by remember { mutableStateOf("") }
+  var reusedCredentialInputs by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
   var setupValidationText by remember { mutableStateOf<String?>(null) }
   var manualValidationText by remember { mutableStateOf<String?>(null) }
   var showDiagnostics by rememberSaveable { mutableStateOf(false) }
@@ -1870,9 +1871,10 @@ private fun GatewaySettingsScreen(
         manualHostInput = hostInput,
         manualPortInput = manualPort.toString(),
         manualTlsInput = transport.effectiveTls,
-        tokenInput = if (useSetupCode) "" else tokenInput,
-        bootstrapTokenInput = if (useSetupCode) "" else bootstrapTokenInput,
-        passwordInput = if (useSetupCode) "" else passwordInput,
+        tokenInput = if (useSetupCode) "" else resolveEffectiveManualAuthInput(tokenInput, reusedCredentialInputs["token"]),
+        bootstrapTokenInput =
+          if (useSetupCode) "" else resolveEffectiveManualAuthInput(bootstrapTokenInput, reusedCredentialInputs["bootstrapToken"]),
+        passwordInput = if (useSetupCode) "" else resolveEffectiveManualAuthInput(passwordInput, reusedCredentialInputs["password"]),
       )
     if (plan == null) {
       val message = nativeString("Enter a valid setup code or gateway address.")
@@ -2085,9 +2087,6 @@ private fun GatewaySettingsScreen(
       expanded = showManual,
       onClick = {
         if (!showManual) {
-          // Offering to reuse the active gateway's address and credentials lets the user
-          // edit an existing setup through the normal first-time-connect path (no forced
-          // re-pairing), instead of a separate editing transaction.
           pendingReuseConfirm = viewModel.gatewayReuseConfig()
         }
         showManual = !showManual
@@ -2104,13 +2103,7 @@ private fun GatewaySettingsScreen(
               style = ClawTheme.type.body,
               color = ClawTheme.colors.text,
             )
-            val address =
-              buildString {
-                append(if (reuse.tls) "wss://" else "ws://")
-                append(reuse.host)
-                if (reuse.port.isNotBlank()) append(":${reuse.port}")
-              }
-            Text(text = address, style = ClawTheme.type.caption, color = ClawTheme.colors.textMuted)
+            Text(text = reuse.endpointUrl, style = ClawTheme.type.caption, color = ClawTheme.colors.textMuted)
             Text(
               text = nativeString("Credentials stay on this device. Leave a field blank to keep its current value."),
               style = ClawTheme.type.caption,
@@ -2121,12 +2114,18 @@ private fun GatewaySettingsScreen(
         actions = {
           TextButton(onClick = { pendingReuseConfirm = null }) { Text(nativeString("Cancel")) }
           TextButton(onClick = {
-            hostInput = reuse.host.ifBlank { hostInput }
+            hostInput = reuse.endpointUrl
             portInput = reuse.port.ifBlank { portInput }
             tlsInput = reuse.tls
             tokenInput = reuse.token
             bootstrapTokenInput = reuse.bootstrapToken
             passwordInput = reuse.password
+            reusedCredentialInputs =
+              mapOf(
+                "token" to reuse.token,
+                "bootstrapToken" to reuse.bootstrapToken,
+                "password" to reuse.password,
+              )
             manualValidationText = null
             pendingReuseConfirm = null
           }) { Text(nativeString("Reuse")) }

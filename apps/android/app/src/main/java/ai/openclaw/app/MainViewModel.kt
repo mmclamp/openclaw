@@ -39,6 +39,7 @@ import ai.openclaw.app.gateway.GatewayRegistryEntry
 import ai.openclaw.app.gateway.GatewayRegistryEntryKind
 import ai.openclaw.app.gateway.GatewayUpdateAvailableSummary
 import ai.openclaw.app.gateway.browserOrigin
+import ai.openclaw.app.gateway.formatGatewayAuthority
 import ai.openclaw.app.gateway.gatewayProxyDestination
 import ai.openclaw.app.i18n.NativeText
 import ai.openclaw.app.i18n.nativeString
@@ -151,9 +152,8 @@ data class ChatShareDraft(
   val droppedAttachmentCount: Int,
 )
 
-/** Current gateway connection details offered for reuse in the Manual Gateway form. */
 internal data class GatewayReuseConfig(
-  val host: String,
+  val endpointUrl: String,
   val port: String,
   val tls: Boolean,
   val token: String,
@@ -879,15 +879,22 @@ class MainViewModel internal constructor(
 
   internal fun gatewayProxyPrincipal(stableId: String): GatewayProxyPrincipal? = prefs.gatewayProxyPrincipal(stableId)
 
-  /** Snapshot of the currently active gateway for the Manual Gateway "reuse" confirmation. */
   internal fun gatewayReuseConfig(): GatewayReuseConfig? {
     val stableId = prefs.gatewayRegistry.activeStableId.value ?: return null
     val entry =
       prefs.gatewayRegistry.entries.value
-        .firstOrNull { it.stableId == stableId } ?: return null
+        .firstOrNull { it.stableId == stableId }
+        ?.takeIf { it.kind == GatewayRegistryEntryKind.MANUAL } ?: return null
+    val host = entry.host.orEmpty().trim()
+    if (host.isEmpty()) return null
     val credentials = prefs.loadGatewayCredentials(stableId)
+    val scheme = if (entry.tls) "https" else "http"
+    val authority =
+      entry.port
+        ?.let { formatGatewayAuthority(host, it) }
+        ?: host
     return GatewayReuseConfig(
-      host = entry.host.orEmpty(),
+      endpointUrl = "$scheme://$authority${entry.contextPath}",
       port = entry.port?.toString().orEmpty(),
       tls = entry.tls,
       token = credentials.token.orEmpty(),
