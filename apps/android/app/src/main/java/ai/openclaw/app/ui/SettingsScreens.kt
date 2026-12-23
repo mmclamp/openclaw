@@ -2115,8 +2115,6 @@ private fun GatewaySettingsScreen(
           TextButton(onClick = { pendingReuseConfirm = null }) { Text(nativeString("Cancel")) }
           TextButton(onClick = {
             hostInput = reuse.endpointUrl
-            portInput = reuse.port.ifBlank { portInput }
-            tlsInput = reuse.tls
             tokenInput = reuse.token
             bootstrapTokenInput = reuse.bootstrapToken
             passwordInput = reuse.password

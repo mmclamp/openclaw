@@ -380,3 +380,13 @@ BUILD SUCCESSFUL in 6m 15s。
 - 设 extensions.partialClone=upstream、http.version=HTTP/1.1
 
 **产物**：openclaw-2026.12.14-arm64-v8a.zip 已传资料库 openclaw 文件夹。
+
+## 2026-12-23 同步上游 + 修复复用功能编译兼容
+
+**上游**：61640427120 → a5595dd4d8e（3258 提交，版本 2026.12.17），rebase 解 2 处冲突（i18n key 合并、import+测试）。
+
+**编译修复（23238502dd2）**：上游把手动网关表单的 port/tls 控件并入完整 URL 的 hostInput，复用弹窗里的 `portInput`/`tlsInput` 赋值失效导致 UNRESOLVED_REFERENCE。删掉这两行——`reuse.endpointUrl` 已含 scheme+端口+contextPath，transport 从 URL 解析 TLS。
+
+**会话记忆调研结论**：`lastSelectedChatSessionByOwner` 为纯内存 Map，冷启动丢失，切 Agent 回退「最近活动/主会话」（固定一个）。本轮未改，按需后续加持久化。
+
+**产物**：openclaw-2026.12.17-arm64-v8a.zip 已传资料库 openclaw 文件夹。
